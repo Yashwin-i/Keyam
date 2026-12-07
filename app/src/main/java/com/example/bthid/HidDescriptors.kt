@@ -3,28 +3,39 @@ package com.example.bthid
 object HidDescriptors {
     const val MOUSE_REPORT_ID = 1
     const val KEYBOARD_REPORT_ID = 2
+    const val CONSUMER_REPORT_ID = 3
 
     const val MOD_CTRL: Byte = 0x01
     const val MOD_SHIFT: Byte = 0x02
     const val MOD_ALT: Byte = 0x04
-    const val MOD_GUI: Byte = 0x08 // Windows key
+    const val MOD_GUI: Byte = 0x08 // Windows / Super key
 
-    const val KEY_B: Byte = 0x05
+    // Common keyboard HID usages
     const val KEY_ENTER: Byte = 0x28
     const val KEY_ESC: Byte = 0x29
     const val KEY_BACKSPACE: Byte = 0x2A
     const val KEY_TAB: Byte = 0x2B
     const val KEY_SPACE: Byte = 0x2C
-    const val KEY_F5: Byte = 0x3E
+    const val KEY_F11: Byte = 0x44
+    const val KEY_PGUP: Byte = 0x4B
+    const val KEY_PGDN: Byte = 0x4E
     const val KEY_RIGHT: Byte = 0x4F
     const val KEY_LEFT: Byte = 0x50
     const val KEY_DOWN: Byte = 0x51
     const val KEY_UP: Byte = 0x52
 
+    // Standard 16-bit USB HID Consumer Control usages (Report ID 3)
+    const val MEDIA_PLAY_PAUSE = 0x00CD
+    const val MEDIA_NEXT = 0x00B5
+    const val MEDIA_PREV = 0x00B6
+    const val MEDIA_MUTE = 0x00E2
+    const val MEDIA_VOL_UP = 0x00E9
+    const val MEDIA_VOL_DOWN = 0x00EA
+
     private fun bytes(vararg values: Int): ByteArray =
         ByteArray(values.size) { values[it].toByte() }
 
-    // Combo Mouse (Report ID 1: 4 bytes) + Keyboard (Report ID 2: 8 bytes)
+    // Combo Mouse (ID 1: 4B) + Keyboard (ID 2: 8B) + Consumer Media (ID 3: 2B)
     val COMBO_DESCRIPTOR: ByteArray = bytes(
         // --- Mouse (Report ID 1) ---
         0x05, 0x01, // Usage Page (Generic Desktop)
@@ -80,7 +91,21 @@ object HidDescriptors {
         0x19, 0x00, //   Usage Minimum (0)
         0x29, 0x65, //   Usage Maximum (101)
         0x81, 0x00, //   Input (Data, Array) - 6 keycodes
-        0xC0        // End Collection
+        0xC0,       // End Collection
+
+        // --- Consumer Control / Media (Report ID 3: 2-byte Usage Array) ---
+        0x05, 0x0C,       // Usage Page (Consumer)
+        0x09, 0x01,       // Usage (Consumer Control)
+        0xA1, 0x01,       // Collection (Application)
+        0x85, CONSUMER_REPORT_ID, // Report ID (3)
+        0x15, 0x00,       //   Logical Minimum (0)
+        0x26, 0xFF, 0x03, //   Logical Maximum (0x03FF)
+        0x19, 0x00,       //   Usage Minimum (0)
+        0x2A, 0xFF, 0x03, //   Usage Maximum (0x03FF)
+        0x75, 0x10,       //   Report Size (16)
+        0x95, 0x01,       //   Report Count (1)
+        0x81, 0x00,       //   Input (Data, Array, Abs)
+        0xC0              // End Collection
     )
 
     fun charToHid(c: Char): Pair<Byte, Byte>? = when (c) {

@@ -22,7 +22,6 @@ class HidController(private val context: Context) {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var hidDevice: BluetoothHidDevice? = null
 
-    // Dedicated queue so fast typing never drops Bluetooth HID packets
     private val keyExecutor = Executors.newSingleThreadExecutor()
 
     var isRegistered by mutableStateOf(false)
@@ -44,11 +43,10 @@ class HidController(private val context: Context) {
 
             if (!registered) {
                 connectedDevice = null
-                statusText = "HID Unregistered — tap Reset"
+                statusText = "HID Unregistered — tap ↻"
                 return
             }
 
-            // Detect if Windows already auto-connected when the app registered
             val existing = pluggedDevice?.takeIf {
                 hidDevice?.getConnectionState(it) == BluetoothProfile.STATE_CONNECTED
             } ?: hidDevice?.getDevicesMatchingConnectionStates(
@@ -59,7 +57,7 @@ class HidController(private val context: Context) {
                 connectedDevice = existing
                 statusText = "Connected to ${existing.name ?: "PC"}"
             } else {
-                statusText = "HID Ready — Select your laptop"
+                statusText = "HID Ready — Select your PC"
             }
         }
 
@@ -81,14 +79,13 @@ class HidController(private val context: Context) {
             }
         }
 
-        // Required by Windows on reconnect so the HID driver does not time out
         @SuppressLint("MissingPermission")
         override fun onGetReport(device: BluetoothDevice?, type: Byte, id: Byte, bufferSize: Int) {
             if (device == null) return
-            val emptyReport = if (id.toInt() == HidDescriptors.MOUSE_REPORT_ID) {
-                ByteArray(4)
-            } else {
-                ByteArray(8)
+            val emptyReport = when (id.toInt()) {
+                HidDescriptors.MOUSE_REPORT_ID -> ByteArray(4)
+                HidDescriptors.CONSUMER_REPORT_ID -> ByteArray(2)
+                else -> ByteArray(8)
             }
             hidDevice?.replyReport(device, type, id, emptyReport)
         }
@@ -101,7 +98,7 @@ class HidController(private val context: Context) {
 
         override fun onVirtualCableUnplug(device: BluetoothDevice?) {
             if (connectedDevice == device) connectedDevice = null
-            statusText = "PC unplugged HID — tap Connect or re-pair"
+            statusText = "PC unplugged HID — tap Pair & re-pair"
         }
     }
 
@@ -125,15 +122,15 @@ class HidController(private val context: Context) {
     private fun registerHidApp() {
         val hid = hidDevice ?: return
         val sdp = BluetoothHidDeviceAppSdpSettings(
-            "BT Trackpad",
-            "Android Mouse & Keyboard",
+            "Keyam",
+            "Android Mouse, Keyboard & Media Remote",
             "Keyam",
             BluetoothHidDevice.SUBCLASS1_COMBO,
             HidDescriptors.COMBO_DESCRIPTOR
         )
         val ok = hid.registerApp(sdp, null, null, context.mainExecutor, hidCallback)
         if (!ok) {
-            statusText = "HID register failed — tap Reset or close other BT remote apps"
+            statusText = "HID register failed — tap ↻"
         }
     }
 
@@ -180,10 +177,16 @@ class HidController(private val context: Context) {
         prefs.edit().putString("last_mac", device.address).apply()
     }
 
+    fun getSavedSensitivity(): Float = prefs.getFloat("dpi_sensitivity", 0.8f).coerceIn(0.3f, 2.5f)
+
+    fun saveSensitivity(value: Float) {
+        prefs.edit().putFloat("dpi_sensitivity", value).apply()
+    }
+
     @SuppressLint("MissingPermission")
     fun connect(device: BluetoothDevice) {
         if (!isRegistered) {
-            statusText = "HID not registered — tap Reset first"
+            statusText = "HID not registered — tap ↻ first"
             return
         }
         saveLastDevice(device)
@@ -196,7 +199,7 @@ class HidController(private val context: Context) {
         statusText = if (queued) {
             "Connecting to ${device.name ?: "PC"}..."
         } else {
-            "Connect rejected — re-pair with app open"
+            "Connect rejected — tap Pair & re-pair"
         }
     }
 
@@ -243,6 +246,30 @@ class HidController(private val context: Context) {
             hidDevice?.sendReport(host, HidDescriptors.KEYBOARD_REPORT_ID, up)
             try {
                 Thread.sleep(12)
+            } catch (_: InterruptedException) {
+                return@execute
+            }
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    fun sendMedia(usage: Int) {
+        val host = connectedDevice ?: return
+        keyExecutor.execute {
+            val down = byteArrayOf(
+                (usage and 0xFF).toByte(),
+                ((usage shr 8) and 0xFF).toByte()
+            )
+            val up = byteArrayOf(0, 0)
+            hidDevice?.sendReport(host, HidDescriptors.CONSUMER_REPORT_ID, down)
+            try {
+                Thread.sleep(40)
+            } catch (_: InterruptedException) {
+                return@execute
+            }
+            hidDevice?.sendReport(host, HidDescriptors.CONSUMER_REPORT_ID, up)
+            try {
+                Thread.sleep(15)
             } catch (_: InterruptedException) {
                 return@execute
             }
