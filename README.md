@@ -1,34 +1,44 @@
 # Keyam
 
-Turn any Android phone (Android 9+) into a zero-install **Bluetooth Mouse, Trackpad, Air Mouse, Keyboard, and Media Remote** for Windows, macOS, and Linux desktops.
+Turn any Android phone (Android 9+) into a zero-install **Bluetooth Trackpad, Gyro Air Mouse, Keyboard, and Media Remote** for Windows, macOS, and Linux desktops.
 
-Keyam uses Android's native `BluetoothHidDevice` API—**no companion app, server, or script is required on your PC.**
+Keyam uses Android's native `BluetoothHidDevice` API—**no companion software, server, or Wi-Fi setup is required on your PC.**
+
+<!-- Drop a 15-second demo GIF or screenshot here before sharing:
+![Keyam Demo](assets/demo.gif)
+-->
 
 ## Features
-- **Zero PC Setup:** Emulates a standard combo USB/Bluetooth HID Mouse + Keyboard + Consumer Media device.
-- **Multi-Touch Trackpad:** 1-finger move & tap-to-click, 2-finger natural scroll & right-click, double-tap & hold to drag, plus a finger-following glow trail.
-- **Gyro Air Mouse:** Point your phone like a remote with a hold-to-pause clutch for wrist recentering.
-- **Drag Lock:** One-tap Drag/Drop button for effortless text selection, window dragging, and screenshots.
+- **Zero PC Setup:** Emulates a standard 3-report Bluetooth HID combo device (Mouse + Keyboard + Media/Consumer Control).
+- **Glowing Multi-Touch Trackpad:** 1-finger move and tap-to-click, 2-finger natural scroll and right-click, double-tap & hold to drag, and a finger-following glow trail.
+- **Gyro Air Mouse:** Point your phone like a remote with a hold-to-pause clutch to recenter your hand.
+- **One-Tap Drag Lock:** Toggle Drag/Drop for easy text selection, window dragging, and screenshots.
 - **3 Shortcut Packs:** Switch between **Main** (`All`, `Copy`, `Paste`, `Undo`, `Save`, `Snip`, `⇧Enter`), **Browser** (`NewTab`, `Close`, `Reopen`, `Reload`, `Full`, `AltTab`, `Back`, `Fwd`, `Desk`, `Lock`), and **Media / Nav** (`Play/Pause`, `Next/Prev`, `Mute`, `Vol+/-`, Arrow keys, `PgUp/PgDn`).
-- **Hardware Volume Control:** Phone volume buttons control your PC's volume while connected.
-- **Customizable DPI:** Live sensitivity slider saved locally, with subtle haptic feedback and screen-awake lock.
+- **Hardware Volume Buttons:** Your phone's physical volume keys control PC volume while connected.
+- **Saved DPI & Polish:** Live sensitivity slider saved locally, subtle haptic feedback, and screen-awake lock while connected.
 
-## First-Time Pairing (Important)
-PCs cache a phone's Bluetooth services when they first pair. If your phone was paired to your laptop before installing Keyam, **unpair it on both devices once**:
+## Privacy & Security
+- **No `INTERNET` permission** — Keyam never connects to the internet or sends telemetry.
+- **No PC server or open ports** — All input travels strictly over standard encrypted Bluetooth HID bonding.
 
-1. Open **Keyam** on your phone and wait until the status says `HID Ready`.
-2. Tap **Pair** in Keyam (keeps your phone discoverable while the HID profile is active).
-3. On your laptop/desktop, open Bluetooth Settings → **Add device** and pair with your phone.
-4. Back in Keyam, pick your PC from the dropdown and tap **Connect**.
+## Download & Install
+1. Download the latest **`Keyam-v1.0.apk`** from [GitHub Releases](../../releases/latest) on your Android phone.
+2. Tap the APK to install (allow **Install unknown apps** if prompted).
 
-> **Tip:** Next time you open Keyam, your last PC is pre-selected—just tap **Connect**.
+## How to Pair a New PC
+1. **Pair normally:** Pair your phone and laptop/desktop via Bluetooth Settings (if they were already paired before installing Keyam, forget the device on both sides and pair fresh—or tap **Pair** inside Keyam to make your phone discoverable).
+2. **Select your PC:** Open **Keyam**, grant Bluetooth permission, and choose your PC from the dropdown.
+3. **Initialize HID:** Tap the **`↻`** (refresh) button and wait a moment until the status reads **`HID Ready`**.
+4. **Connect:** Tap **Connect** — the status dot turns green and you're ready to control your PC.
+
+> **Next time:** Your last PC and DPI setting are remembered automatically—just open Keyam and tap **Connect**.
 
 ## Build from Source
 Requirements: JDK 17, Android SDK (API 36), Gradle 8.11+.
 
 ```bash
-# Install debug build to a USB-connected Android phone
+# Install debug build to a USB-connected phone
 ./gradlew installDebug
 
-# Build release APK
+# Build minified release APK
 ./gradlew assembleRelease

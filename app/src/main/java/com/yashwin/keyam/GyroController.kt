@@ -1,4 +1,4 @@
-package com.example.bthid
+package com.yashwin.keyam
 
 import android.content.Context
 import android.hardware.Sensor

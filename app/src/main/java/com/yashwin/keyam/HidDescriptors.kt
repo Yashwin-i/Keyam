@@ -1,4 +1,4 @@
-package com.example.bthid
+package com.yashwin.keyam
 
 object HidDescriptors {
     const val MOUSE_REPORT_ID = 1

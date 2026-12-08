@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.bthid"
+    namespace = "com.yashwin.keyam"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.bthid"
+        applicationId = "com.yashwin.keyam"
         minSdk = 28
         targetSdk = 36
         versionCode = 1
@@ -25,6 +25,16 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
     }
 }
 
